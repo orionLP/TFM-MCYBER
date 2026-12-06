@@ -319,6 +319,9 @@ class CompilationHandler(abc.ABC):
         pass
 
 class StandardCompilationHandler(CompilationHandler):
+    """
+    Default compilation handler to use for compiling our c programs
+    """
 
     def compile_file(self, target_file: str, output_file: str | None) -> bool:
         executable_name = self.compiler.value.compiler_command
