@@ -1,10 +1,16 @@
+"""
+Utilities related to pycparser types
+"""
+
 import enum
 import dataclasses
 from typing import Optional
 
-'''Utilities related to pycparser types'''
-
 class CTypes(enum.StrEnum):
+    """
+    Lists base c types
+    """
+    
     UNSIGNED_INT = 'unsigned_int'
     INT = 'int'
     UNSIGNED_SHORT = 'unsigned_short'
@@ -20,17 +26,36 @@ class CTypes(enum.StrEnum):
     VOID = 'void'
 
 class DerivedCTypes(enum.StrEnum):
+    """
+    Lists complex c types
+    """
+    
     ARRAY = 'array'
     POINTER = 'pointer'
     FUNCTION = 'function'
 
 class UserDefinedTypes(enum.StrEnum):
+    """
+    Lists user defined types
+    """
+    
     UNION = 'union'
     STRUCT = 'struct'
     ENUM = 'enum'
 
 @dataclasses.dataclass
 class CTypeInfo():
+    """
+    Represents attributes associates with a type (such as its size)
+
+    @ivar cname: Name of the type
+    @ivar cname_list: A list containing each word of the type
+    @ivar min_value: The minimum value that this type can have
+    @ivar max_value: The maximum value that this type can have
+    @ivar size: Number of bytes of the type
+    @ivar enum_instance: An enumerator for classifying the type
+    """
+    
     cname: str
     cname_list: list[str]
     min_value: Optional[int] | None
@@ -40,6 +65,10 @@ class CTypeInfo():
 
 @dataclasses.dataclass
 class CTypeTable():
+    """
+    Represents a table to store information about each type given a specific target machine
+    """
+    
     unsigned_int: CTypeInfo
     int: CTypeInfo
     unsigned_short: CTypeInfo
@@ -56,9 +85,22 @@ class CTypeTable():
     pointer: CTypeInfo
     
     def __getitem__(self, ctype: CTypes | DerivedCTypes) -> CTypeInfo:
+        """
+        Enable key retrieval
+
+        @param ctype: The type to retrieve
+        @return The information regarding that type for the machine
+        """
+        
         return getattr(self, ctype.value)
 
     def __iter__(self):
+        """
+        Enable iteration
+
+        @return The next CType in CTypes and DerivedCTypes.POINTER at the end
+        """
+        
         for ctype in CTypes:
             yield self[ctype]
         yield self[DerivedCTypes.POINTER]
@@ -82,12 +124,27 @@ I686PCWindowsGNU: CTypeTable = CTypeTable(
 )
 
 def corresponding_ctype(info_table: CTypeTable, cname_list: list[str]) -> CTypes | DerivedCTypes:
+    """
+    Return the enum instance of a specific element in the info table
+
+    @param info_table: The table to search in
+    @param cname_list: A list containing each word of the type
+    @return The enum type the asked type is, and None if it is not found
+    """
+    
     for item in info_table:
         if cname_list == item.cname_list:
             return item.enum_instance
     return None
 
 def is_primitive(c_type: CTypes | DerivedCTypes) -> bool:
+    """
+    If a type is primitive
+
+    @param c_type: The type to ask for
+    @return True if c_type is in CTypes or a pointer
+    """
+    
     if c_type in CTypes:
         return True
     return c_type == DerivedCTypes.POINTER
