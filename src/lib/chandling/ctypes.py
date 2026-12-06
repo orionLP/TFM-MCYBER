@@ -98,7 +98,7 @@ class CTypeTable():
         """
         Enable iteration
 
-        @return The next CType in CTypes and DerivedCTypes.POINTER at the end
+        @return The next type in CTypes and DerivedCTypes.POINTER at the end within this table
         """
         
         for ctype in CTypes:
